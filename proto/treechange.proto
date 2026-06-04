@@ -1,0 +1,81 @@
+syntax = "proto3";
+package treechange;
+option go_package = "commonspace/object/tree/treechangeproto";
+
+message RootChange {
+    string aclHeadId    = 1;
+    string spaceId      = 2;
+    string changeType   = 3;
+    int64  timestamp    = 4;
+    bytes  seed         = 5;
+    bytes  identity     = 6;
+    bytes  changePayload = 7;
+    bool   isDerived    = 8;
+    string parentId     = 9;
+}
+
+message TreeChange {
+    repeated string treeHeadIds  = 1;
+    string aclHeadId             = 2;
+    string snapshotBaseId        = 3;
+    bytes  changesData           = 4;
+    string readKeyId             = 5;
+    int64  timestamp             = 6;
+    bytes  identity              = 7;
+    bool   isSnapshot            = 8;
+    string dataType              = 9;
+}
+
+message RawTreeChange {
+    bytes payload   = 1;
+    bytes signature = 2;
+}
+
+message RawTreeChangeWithId {
+    bytes  rawChange = 1;
+    string id        = 2;
+}
+
+enum ErrorCodes {
+    Unexpected          = 0;
+    GetTreeError        = 1;
+    FullSyncRequestError = 2;
+    ErrorOffset         = 400;
+}
+
+message TreeSyncMessage {
+    TreeSyncContentValue content    = 1;
+    RawTreeChangeWithId  rootChange = 2;
+}
+
+message TreeSyncContentValue {
+    oneof value {
+        TreeHeadUpdate      headUpdate      = 1;
+        TreeFullSyncRequest fullSyncRequest = 2;
+        TreeFullSyncResponse fullSyncResponse = 3;
+        TreeErrorResponse   errorResponse   = 4;
+    }
+}
+
+message TreeHeadUpdate {
+    repeated string             heads        = 1;
+    repeated RawTreeChangeWithId changes     = 2;
+    repeated string             snapshotPath = 3;
+}
+
+message TreeFullSyncRequest {
+    repeated string              heads        = 1;
+    repeated RawTreeChangeWithId changes      = 2;
+    repeated string              snapshotPath = 3;
+}
+
+message TreeFullSyncResponse {
+    repeated string              heads        = 1;
+    repeated RawTreeChangeWithId changes      = 2;
+    repeated string              snapshotPath = 3;
+}
+
+message TreeErrorResponse {
+    string error   = 1;
+    uint64 errCode = 2;
+}
