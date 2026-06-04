@@ -136,7 +136,11 @@ fn heads_to_strings(dag: &Dag) -> Vec<String> {
 /// Применяет массив proto-сообщений к DAG.
 fn apply_changes(dag: &mut Dag, changes: &[RawTreeChangeWithId]) -> Result<(), SyncError> {
     for raw in changes {
-        dag.add(proto_to_cwi(raw)?)?;
+        match dag.add(proto_to_cwi(raw)?) {
+            Ok(()) => {}
+            Err(DagError::DuplicateChange) => {}
+            Err(e) => return Err(SyncError::Dag(e)),
+        }
     }
     Ok(())
 }
